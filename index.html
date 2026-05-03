@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A simple comparison of common algorithm complexity classes from O(1) through O(n!)."
+    />
+    <meta name="theme-color" content="#f3efe4" />
+    <title>Algorithm Complexity Compare</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Algorithm Complexity</p>
+        <h1>How common growth rates pull apart as n grows.</h1>
+        <p class="lead">
+          This page compares the usual big-O classes from
+          <strong>O(1)</strong> through <strong>O(n!)</strong>. Use the slider
+          or quick jumps to change the input size, then switch between
+          normalized and raw log-scale views to compare shape versus real size.
+        </p>
+      </section>
+
+      <section class="panel intro-panel" aria-labelledby="intro-title">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">How To Read It</p>
+            <h2 id="intro-title">A quick way to interpret the page</h2>
+          </div>
+        </div>
+        <p class="help-copy">
+          Use this page to see how different algorithm complexities behave as
+          the input size <strong>n</strong> gets bigger. Move the slider or use
+          the quick buttons to choose a value of <strong>n</strong>. In
+          <strong>Normalized</strong> view, compare the overall shape of each
+          curve. In <strong>Raw log scale</strong> view, compare their true size
+          without the fastest-growing curves taking over the whole chart. The
+          ranking list shows which complexities are smallest or largest at the
+          current <strong>n</strong>, and the doubling panel shows how much each
+          one grows when the input doubles. In general, flatter curves scale
+          better, while steep curves like <strong>O(2^n)</strong> and
+          <strong>O(n!)</strong> become impractical very quickly.
+        </p>
+      </section>
+
+      <section class="panel controls-panel" aria-labelledby="controls-title">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">Controls</p>
+            <h2 id="controls-title">Change the range and display mode</h2>
+          </div>
+          <p class="panel-copy">
+            Start with a small input size, then jump to larger values to see
+            where slow growth stays manageable and explosive growth falls apart.
+          </p>
+        </div>
+
+        <div class="controls-grid">
+          <div class="range-stack">
+            <label class="range-control" for="maxN">
+              <span>Maximum n</span>
+              <strong id="maxNValue">32</strong>
+              <input
+                id="maxN"
+                name="maxN"
+                type="range"
+                min="8"
+                max="64"
+                value="32"
+              />
+            </label>
+
+            <div class="quick-range">
+              <span class="quick-range-label">Jump to</span>
+              <div class="preset-list" role="group" aria-label="Quick input sizes">
+                <button type="button" class="preset-button" data-preset-n="8">
+                  8
+                </button>
+                <button type="button" class="preset-button" data-preset-n="16">
+                  16
+                </button>
+                <button
+                  type="button"
+                  class="preset-button is-active"
+                  data-preset-n="32"
+                >
+                  32
+                </button>
+                <button type="button" class="preset-button" data-preset-n="64">
+                  64
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-stack">
+            <div class="mode-toggle" role="group" aria-label="Chart view mode">
+              <button
+                type="button"
+                class="toggle-button is-active"
+                data-mode="normalized"
+              >
+                Normalized
+              </button>
+              <button type="button" class="toggle-button" data-mode="raw">
+                Raw log scale
+              </button>
+            </div>
+            <p id="modeHelper" class="mode-helper">
+              Normalized compares curve shape. Raw log scale compares true size.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chart-panel" aria-labelledby="chart-title">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">Comparison Chart</p>
+            <h2 id="chart-title">Growth from O(1) to O(n!)</h2>
+          </div>
+          <p id="chartStatus" class="panel-copy" aria-live="polite"></p>
+        </div>
+
+        <div class="chart-wrap">
+          <svg
+            id="complexityChart"
+            viewBox="0 0 960 520"
+            role="img"
+            aria-labelledby="chart-title chartDescription"
+          ></svg>
+          <p id="chartDescription" class="sr-only">
+            Interactive line chart comparing common algorithm complexity
+            classes.
+          </p>
+        </div>
+
+        <p id="chartFootnote" class="chart-footnote"></p>
+        <ul id="legend" class="legend" aria-label="Interactive complexity legend"></ul>
+
+        <div class="insights-grid">
+          <section class="insight-panel" aria-labelledby="ranking-title">
+            <div class="insight-head">
+              <p class="section-label">At Current n</p>
+              <h3 id="ranking-title">
+                Smallest to largest at n = <span id="currentNLabel">32</span>
+              </h3>
+            </div>
+            <ol id="rankingList" class="insight-list"></ol>
+          </section>
+
+          <section class="insight-panel" aria-labelledby="doubling-title">
+            <div class="insight-head">
+              <p class="section-label">When n Doubles</p>
+              <h3 id="doubling-title">
+                How each class changes by n = <span id="doubleNLabel">64</span>
+              </h3>
+            </div>
+            <ul id="doublingList" class="insight-list"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel cards-panel" aria-labelledby="cards-title">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">Complexity Cards</p>
+            <h2 id="cards-title">Quick mental models for each class</h2>
+          </div>
+          <p class="panel-copy">
+            Hover or focus a card to spotlight its curve. Hidden series stay
+            readable here in a muted state so the explanation is always visible.
+          </p>
+        </div>
+
+        <div id="cards" class="cards"></div>
+      </section>
+
+      <section class="panel notes-panel" aria-labelledby="notes-title">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">Reading Tips</p>
+            <h2 id="notes-title">What this page simplifies</h2>
+          </div>
+        </div>
+
+        <div class="notes">
+          <p>
+            Big-O focuses on growth trends, not exact runtime. Constants and
+            lower-order terms are intentionally ignored here.
+          </p>
+          <p>
+            The formulas are illustrative so you can compare shapes. Real
+            algorithms also depend on hardware, implementation details, and
+            average- versus worst-case behavior.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="noscript-banner">
+        This page needs JavaScript enabled to render the comparison chart.
+      </p>
+    </noscript>
+  </body>
+</html>
